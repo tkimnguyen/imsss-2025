@@ -155,6 +155,19 @@ To show it at once, go to {guilabel}`Caching` → {guilabel}`Configuration` → 
 The response header `cf-cache-status` shows `HIT` for a page served from the cache, `MISS` for one fetched from the server, and `DYNAMIC` for one that isn't cached.
 Each Cloudflare data center keeps its own copy, so the first request through each one is a `MISS`.
 
+## Page content
+
+{guilabel}`Email Address Obfuscation` (zone-wide)
+:   Off, under {guilabel}`Scrape Shield`, since December 9, 2026.
+    Leave it off.
+    When it's on, Cloudflare rewrites every email address in a page's HTML on its way to the visitor.
+    Volto's JavaScript then finds a page that doesn't match the one it would have drawn, throws it away, and draws it again, with errors in the browser's console.
+    That happened on every page with an email address, such as the Journal and Council Members pages.
+    It didn't protect anything either: the same addresses are in plain text in the page's data and in its `mailto:` links.
+    The setting is zone-wide, so it's off for `imsss.net` too.
+
+Leave other settings that change a page's HTML, such as Rocket Loader, off too, for the same reason.
+
 ## DNSSEC and email
 
 DNSSEC (zone-wide)
@@ -290,3 +303,5 @@ All on October 29, 2026:
 4.  The firewall was limited to Cloudflare's address ranges, with the monthly check, and the block on the bot's address was removed.
 5.  {guilabel}`Always Use HTTPS`, TLS 1.2 as the minimum, DNSSEC, the email records, and Bot Fight Mode were turned on, and the old IP {guilabel}`Allow` rules were deleted.
 6.  The scanner rule, the login rate limit, and the page cache were added.
+
+On December 9, 2026, {guilabel}`Email Address Obfuscation` was turned off, because it caused errors on the pages with email addresses.
