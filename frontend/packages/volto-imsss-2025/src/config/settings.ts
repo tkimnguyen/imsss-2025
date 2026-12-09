@@ -2,6 +2,8 @@ import type { ConfigType } from '@plone/registry';
 import FooterLogin from '../components/FooterLogin/FooterLogin';
 import EventView from '../components/EventView/EventView';
 import EventSummary from '../components/EventSummary/EventSummary';
+import ExpiryBanner from '../components/UserExpiry/ExpiryBanner';
+import { myExpiry } from '../components/UserExpiry/myExpiry';
 
 export default function install(config: ConfigType) {
   // Language settings
@@ -65,6 +67,15 @@ export default function install(config: ConfigType) {
     slot: 'postFooter',
     name: 'FooterLogin',
     component: FooterLogin,
+  });
+
+  // The warning banner for a logged-in user whose account expires soon, at
+  // the very top of every page.
+  config.addonReducers = { ...config.addonReducers, myExpiry };
+  config.registerSlotComponent({
+    slot: 'aboveHeader',
+    name: 'ExpiryBanner',
+    component: ExpiryBanner,
   });
 
   return config;

@@ -390,7 +390,11 @@ new.imsss.net doesn't have the add-on's default profile installed, so the featur
 The emails come from `imsss-expired-users.timer`, which runs `imsss-expired-users.service` daily at 12:15 UTC (06:15 US Central in winter).
 It calls `@@notify-expired-users` on the backend at `localhost:8080`.
 That view runs only for requests from the server itself, with no `X-Forwarded-For` header, or for a Manager.
-It emails about each expired account once per expiry date.
+It warns the user, and the Managers and Site Administrators, 14 days before an account expires, and the user again the day before.
+Then it emails the Managers and Site Administrators once the account has expired.
+Each email goes out once per expiry date; the plugin remembers which.
+
+The banner that logged-in users see in their last 14 days is in the frontend add-on: it reads the user's own `expiry_date` from `@users/<id>`, and remembers in the browser's local storage that they closed it.
 
 ```ini
 # /etc/systemd/system/imsss-expired-users.service

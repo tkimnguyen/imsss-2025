@@ -3,8 +3,9 @@
 Managers and Site Administrators set an expiry date for a user in the Users
 control panel. Once that day has ended (in the site's time zone), the user
 can't log in, and tokens or cookies they already have stop working. A daily
-job (@@notify-expired-users) emails the Managers and Site Administrators about
-each account that has expired, once per expiry date.
+job (@@notify-expired-users) warns the user and the Managers and Site
+Administrators in the WARN_DAYS before, and tells the Managers and Site
+Administrators once it has expired (see notify.py).
 
 The date is kept by a PAS plugin (see plugin.py), which also refuses changes
 to it from anyone who can't manage users, so people can't change their own.
@@ -18,6 +19,9 @@ from zoneinfo import ZoneInfo
 
 FIELD = "expiry_date"
 PLUGIN_ID = "user_expiry"
+# How many days before an account expires the first warnings go out. The
+# frontend's banner uses the same number.
+WARN_DAYS = 14
 
 
 def site_today():
