@@ -15,3 +15,18 @@ msgstr ""
 "Language-Name: Português do Brasil\n"
 "Preferred-Encodings: utf-8\n"
 "Domain: volto\n"
+
+#. Default: "Expired {date}"
+#: components/UserExpiry/UserExpiry
+msgid "Expired {date}"
+msgstr ""
+
+#. Default: "Expires {date}"
+#: components/UserExpiry/UserExpiry
+msgid "Expires {date}"
+msgstr ""
+
+#. Default: "This account has expired: the user can't log in."
+#: components/UserExpiry/UserExpiry
+msgid "This account has expired: the user can't log in."
+msgstr ""

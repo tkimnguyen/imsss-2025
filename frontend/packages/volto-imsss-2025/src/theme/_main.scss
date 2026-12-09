@@ -390,3 +390,14 @@
 .block-editor-slate h3 {
   clear: both;
 }
+
+// Users control panel: the account expiry date under each user's name.
+.users-control-panel .user-expiry {
+  color: #555;
+  font-size: 0.9em;
+
+  &.expired {
+    color: #b0001a;
+    font-weight: bold;
+  }
+}

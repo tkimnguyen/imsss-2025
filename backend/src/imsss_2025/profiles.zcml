@@ -12,6 +12,17 @@
       directory="profiles/default"
       />
 
+  <!-- Its own profile, so it can be applied to a site without the default
+       profile, as on new.imsss.net. The default profile depends on it. -->
+  <genericsetup:registerProfile
+      name="user_expiry"
+      title="IMSSS 2025: Account expiry dates"
+      description="Optional expiry dates for user accounts"
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      directory="profiles/user_expiry"
+      post_handler=".user_expiry.setup.install"
+      />
+
   <genericsetup:registerProfile
       name="initial"
       title="IMSSS 2025: Example content"
@@ -27,6 +38,7 @@
       description="Uninstall IMSSS 2025 setup."
       provides="Products.GenericSetup.interfaces.EXTENSION"
       directory="profiles/uninstall"
+      post_handler=".user_expiry.setup.uninstall"
       />
 
   <!-- Hide Uninstall Profile-->
