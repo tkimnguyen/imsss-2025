@@ -1,0 +1,28 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:browser="http://namespaces.zope.org/browser"
+    xmlns:plone="http://namespaces.plone.org/plone"
+    >
+
+  <!-- The daily job: the view checks it's called from the server itself or
+       by a Manager. -->
+  <browser:page
+      name="notify-expired-users"
+      for="plone.base.interfaces.siteroot.IPloneSiteRoot"
+      class=".notify.NotifyExpiredUsers"
+      permission="zope2.Public"
+      />
+
+  <!-- Leaves the expiry date out for people who can't manage users.
+       Registered for IPloneSiteRoot, more specific than plone.restapi's
+       ISiteRoot, rather than for this add-on's browser layer: new.imsss.net
+       doesn't have the add-on's default profile, so not its layer. -->
+  <plone:service
+      method="GET"
+      factory=".services.ExpiryAwareUserSchemaGet"
+      for="plone.base.interfaces.siteroot.IPloneSiteRoot"
+      permission="zope2.View"
+      name="@userschema"
+      />
+
+</configure>

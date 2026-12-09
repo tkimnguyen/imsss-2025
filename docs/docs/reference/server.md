@@ -50,6 +50,7 @@ All paths below are relative to the checkout at `/home/plone/imsss.net-plone-6.1
 | `/etc/systemd/system/imsss-frontend.service` | Frontend service unit |
 | `/etc/systemd/system/imsss-frontend.service.d/override.conf` | Drop-in that runs the production build of the frontend |
 | `/etc/systemd/system/imsss-backup.service`, `imsss-backup.timer` | Runs the backup script daily at 21:30 UTC |
+| `/etc/systemd/system/imsss-expired-users.service`, `imsss-expired-users.timer` | Emails the Managers and Site Administrators about expired accounts, daily at 12:15 UTC |
 | `/etc/imsss-frontend.env` | Settings for building and running the production build of the frontend |
 | `frontend/core/packages/volto/build/` | The production build of the frontend; `build/BUILD_COMMIT` names the commit it was built from, for builds made in CI |
 | `frontend/core/packages/volto/build.prev/` | The previous build, kept by `devops/scripts/deploy.sh` so a deploy can go back to it |
@@ -373,6 +374,52 @@ Volto sessions that are already logged in stay valid until their login token exp
 
 `initial_user_password` in `backend/instance.yaml` sets the password only when the instance is first created.
 It doesn't change the live password, and the live password isn't stored in this repository.
+
+(account-expiry)=
+## Account expiry dates
+
+Managers and Site Administrators can give an account an expiry date; see {doc}`../how-to-guides/expire-an-account`.
+The backend add-on keeps the dates in a PAS plugin, `acl_users/user_expiry`, which is first in the authentication and properties plugin lists:
+
+- For an expired account, it blanks the login's password, the Volto token or the classic session cookie before the other plugins check them, so the request is anonymous.
+  The account can log in on its expiry date, in the site's time zone (Site Setup → Date and Time).
+- It refuses a change to the date from anyone without the "Plone Site Setup: Users and Groups" permission, and `@userschema` leaves the field out for them.
+
+new.imsss.net doesn't have the add-on's default profile installed, so the feature was added on its own with the `imsss_2025:user_expiry` profile.
+
+The emails come from `imsss-expired-users.timer`, which runs `imsss-expired-users.service` daily at 12:15 UTC (06:15 US Central in winter).
+It calls `@@notify-expired-users` on the backend at `localhost:8080`.
+That view runs only for requests from the server itself, with no `X-Forwarded-For` header, or for a Manager.
+It emails about each expired account once per expiry date.
+
+```ini
+# /etc/systemd/system/imsss-expired-users.service
+[Unit]
+Description=Email the IMSSS admins about expired accounts
+After=imsss-backend.service
+OnFailure=notify-failure@%n.service
+
+[Service]
+Type=oneshot
+User=plone
+ExecStart=/usr/bin/curl --fail --silent --show-error --max-time 60 http://localhost:8080/Plone/@@notify-expired-users
+
+# /etc/systemd/system/imsss-expired-users.timer
+[Unit]
+Description=Daily email about expired IMSSS accounts
+
+[Timer]
+OnCalendar=*-*-* 12:15:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+```shell
+systemctl list-timers imsss-expired-users.timer
+journalctl -u imsss-expired-users.service -n 20 --no-pager
+```
 
 ## Backups
 

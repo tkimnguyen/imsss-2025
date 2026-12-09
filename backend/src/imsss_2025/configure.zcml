@@ -20,6 +20,7 @@
   <include package=".indexers" />
   <include package=".serializers" />
   <include package=".vocabularies" />
+  <include package=".user_expiry" />
 
   <!-- -*- extra stuff goes here -*- -->
 

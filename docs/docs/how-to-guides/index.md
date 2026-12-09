@@ -23,6 +23,7 @@ https://diataxis.fr/how-to-guides/
 :maxdepth: 1
 
 back-up-and-restore
+expire-an-account
 recover-the-server
 fix-an-unresponsive-site
 fix-a-502

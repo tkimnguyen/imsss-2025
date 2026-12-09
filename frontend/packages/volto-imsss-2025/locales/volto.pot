@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Plone\n"
-"POT-Creation-Date: 2024-03-22T12:43:34.158Z\n"
+"POT-Creation-Date: 2026-12-09T04:35:12.195Z\n"
 "Last-Translator: Plone i18n <plone-i18n@lists.sourceforge.net>\n"
 "Language-Team: Plone i18n <plone-i18n@lists.sourceforge.net>\n"
 "Content-Type: text/plain; charset=utf-8\n"
@@ -12,3 +12,18 @@ msgstr ""
 "Language-Name: English\n"
 "Preferred-Encodings: utf-8\n"
 "Domain: volto\n"
+
+#. Default: "Expired {date}"
+#: components/UserExpiry/UserExpiry
+msgid "Expired {date}"
+msgstr ""
+
+#. Default: "Expires {date}"
+#: components/UserExpiry/UserExpiry
+msgid "Expires {date}"
+msgstr ""
+
+#. Default: "This account has expired: the user can't log in."
+#: components/UserExpiry/UserExpiry
+msgid "This account has expired: the user can't log in."
+msgstr ""
