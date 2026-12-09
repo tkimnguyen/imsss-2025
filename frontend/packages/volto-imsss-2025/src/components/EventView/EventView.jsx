@@ -5,8 +5,10 @@
  * minutes, so a whole-day event reads "October 10, 2026, 12:00 AM – 11:59 PM",
  * and in the visitor's own time zone, which can move it onto the next day.
  * For whole-day events this view prints the date only, worked out in the
- * site's time zone (`config.settings.siteTimeZone`). Timed events are shown
- * exactly as VLT shows them.
+ * site's time zone (`config.settings.siteTimeZone`). Timed events show their
+ * times in the visitor's own time zone, as in VLT, once the page is in the
+ * browser; the server's HTML has them in the site's time zone, so the
+ * browser's first render matches it (see SiteTimeZone/useInBrowser).
  *
  * Drop this file and its registration in config/settings.ts once VLT handles
  * whole-day events itself.
@@ -19,6 +21,7 @@ import { flattenHTMLToAppURL } from '@plone/volto/helpers/Url/Url';
 import { Container as SemanticContainer } from 'semantic-ui-react';
 import RenderBlocks from '@plone/volto/components/theme/View/RenderBlocks';
 import config from '@plone/volto/registry';
+import useInBrowser from '../SiteTimeZone/useInBrowser';
 
 const EventTextfieldView = ({ content }) => {
   const Image = config.getComponent({ name: 'Image' }).component;
@@ -49,7 +52,11 @@ const EventTextfieldView = ({ content }) => {
   );
 };
 
-export const formatEventDate = (content, siteTimeZone) => {
+export const formatEventDate = (
+  content,
+  siteTimeZone,
+  timedInSiteTimeZone = false,
+) => {
   const language = content.language?.token || 'default';
   const start = content.start ? new Date(content.start) : null;
   const end = content.end ? new Date(content.end) : null;
@@ -69,6 +76,9 @@ export const formatEventDate = (content, siteTimeZone) => {
         day: 'numeric',
         hour: 'numeric',
         minute: 'numeric',
+        ...(timedInSiteTimeZone && siteTimeZone
+          ? { timeZone: siteTimeZone }
+          : {}),
       };
   const formatter = new Intl.DateTimeFormat(language, options);
   // formatRange prints a single date when start and end fall on the same day.
@@ -81,7 +91,15 @@ const EventView = (props) => {
   const { content } = props;
   const Container =
     config.getComponent({ name: 'Container' }).component || SemanticContainer;
-  const formattedDate = formatEventDate(content, config.settings.siteTimeZone);
+  // A timed event shows its times in the visitor's own time zone, once in
+  // the browser: until then, in the site's, so the first render matches the
+  // server's HTML. A whole-day event always shows the site's dates.
+  const inBrowser = useInBrowser();
+  const formattedDate = formatEventDate(
+    content,
+    config.settings.siteTimeZone,
+    !inBrowser,
+  );
 
   return (
     <Container id="page-document" className="view-wrapper event-view">
