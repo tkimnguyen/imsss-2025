@@ -41,3 +41,18 @@ describe('formatEventDate', () => {
     expect(formatEventDate({ whole_day: true }, site)).toBeNull();
   });
 });
+
+describe('formatEventDate, before the page is in the browser', () => {
+  const site = 'America/Chicago';
+
+  it("shows a timed event's times in the site's time zone", () => {
+    const content = {
+      language: { token: 'en' },
+      start: '2026-07-03T13:30:00+00:00',
+      end: '2026-07-03T15:00:00+00:00',
+      whole_day: false,
+    };
+    // 13:30 UTC is 8:30 AM in Chicago in July.
+    expect(formatEventDate(content, site, true)).toMatch(/8:30/);
+  });
+});
