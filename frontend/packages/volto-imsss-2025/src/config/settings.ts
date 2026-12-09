@@ -14,6 +14,37 @@ export default function install(config: ConfigType) {
   // show the right day to visitors elsewhere.
   config.settings.siteTimeZone = 'America/Chicago';
 
+  // The IMSSS colours in the block colour picker (a block's style settings),
+  // after VLT's Default and Grey. "high-contrast" is the colour of cards in a
+  // grid block with that background. VLT gives the grid block its own copy
+  // of the list, so update that too.
+  config.blocks.themes = [
+    ...(config.blocks.themes ?? []),
+    {
+      style: {
+        '--theme-color': '#762b29',
+        '--theme-high-contrast-color': '#f2efec',
+        '--theme-foreground-color': '#fff',
+        '--theme-low-contrast-foreground-color': '#f2efec',
+      },
+      name: 'burgundy',
+      label: 'Burgundy',
+    },
+    {
+      style: {
+        '--theme-color': '#f2efec',
+        '--theme-high-contrast-color': '#fff',
+        '--theme-foreground-color': '#762b29',
+        '--theme-low-contrast-foreground-color': '#5f211f',
+      },
+      name: 'parchment',
+      label: 'Parchment',
+    },
+  ];
+  if (config.blocks.blocksConfig.gridBlock) {
+    config.blocks.blocksConfig.gridBlock.themes = config.blocks.themes;
+  }
+
   // Event pages: VLT's view, but whole-day events show the date only.
   // VLT registers its own EventView; this add-on loads after VLT.
   config.views.contentTypesViews.Event = EventView;
