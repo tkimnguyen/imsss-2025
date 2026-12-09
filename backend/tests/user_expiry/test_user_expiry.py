@@ -288,6 +288,127 @@ class TestNotifications:
         assert response.status_code == 200
 
 
+def subject_of(message):
+    return str(email.header.make_header(email.header.decode_header(message["Subject"])))
+
+
+class TestWarnings:
+    def run(self, portal, monkeypatch=None, days_later=0):
+        from imsss_2025.user_expiry import notify
+
+        if monkeypatch is not None:
+            later = site_today() + timedelta(days=days_later)
+            monkeypatch.setattr(notify, "site_today", lambda: later)
+        transaction.begin()
+        portal.MailHost.reset()
+        sent = notify.warn_expiring_users()
+        transaction.commit()
+        messages = [email.message_from_bytes(m) for m in portal.MailHost.messages]
+        return sent, messages
+
+    def to(self, messages):
+        return sorted(m["To"] for m in messages)
+
+    def test_nothing_until_14_days(self, portal, boss):
+        set_expiry(boss, "eliza", days(15))
+        assert self.run(portal) == ([], [])
+
+    def test_14_days_before(self, portal, boss):
+        set_expiry(boss, "eliza", days(14))
+        sent, messages = self.run(portal)
+        assert sorted(sent) == [("eliza", "admin"), ("eliza", "user-first")]
+        assert self.to(messages) == [
+            "boss@example.org",
+            "eliza@example.org",
+            "siteadmin@example.org",
+        ]
+        to_user = next(m for m in messages if m["To"] == "eliza@example.org")
+        assert subject_of(to_user).startswith(
+            "Your account on the IMSSS website expires on "
+        )
+        body = to_user.get_payload(decode=True).decode()
+        assert "Hello Eliza Member," in body
+        assert "in 14 days" in body
+        to_admin = next(m for m in messages if m["To"] == "boss@example.org")
+        assert subject_of(to_admin).startswith("Eliza Member's account on the IMSSS")
+        body = to_admin.get_payload(decode=True).decode()
+        assert "They are being emailed about it too." in body
+        assert "/controlpanel/users" in body
+        # Not again the next day.
+        assert self.run(portal) == ([], [])
+
+    def test_the_day_before(self, portal, boss, monkeypatch):
+        set_expiry(boss, "eliza", days(14))
+        self.run(portal)
+        assert self.run(portal, monkeypatch, 12) == ([], [])
+        sent, messages = self.run(portal, monkeypatch, 13)
+        assert sent == [("eliza", "user-last")]
+        assert self.to(messages) == ["eliza@example.org"]
+        body = messages[0].get_payload(decode=True).decode()
+        assert "at the end of tomorrow" in body
+        assert self.run(portal, monkeypatch, 14) == ([], [])
+
+    def test_date_set_late(self, portal, boss):
+        set_expiry(boss, "eliza", days(5))
+        sent, _ = self.run(portal)
+        assert sorted(sent) == [("eliza", "admin"), ("eliza", "user-first")]
+
+    def test_date_set_for_today(self, portal, boss):
+        set_expiry(boss, "eliza", days(0))
+        sent, messages = self.run(portal)
+        assert sorted(sent) == [("eliza", "admin"), ("eliza", "user-last")]
+        to_user = next(m for m in messages if m["To"] == "eliza@example.org")
+        assert "at the end of today" in to_user.get_payload(decode=True).decode()
+
+    def test_new_date_starts_over(self, portal, boss):
+        set_expiry(boss, "eliza", days(10))
+        self.run(portal)
+        set_expiry(boss, "eliza", days(12))
+        sent, _ = self.run(portal)
+        assert sorted(sent) == [("eliza", "admin"), ("eliza", "user-first")]
+
+    def test_expired_accounts_arent_warned(self, portal, boss):
+        set_expiry(boss, "eliza", days(-1))
+        assert self.run(portal) == ([], [])
+
+    def test_user_without_email(self, portal, boss):
+        api.user.get(userid="eliza").setMemberProperties({"email": ""})
+        transaction.commit()
+        set_expiry(boss, "eliza", days(14))
+        sent, messages = self.run(portal)
+        assert sent == [("eliza", "admin")]
+        assert self.to(messages) == ["boss@example.org", "siteadmin@example.org"]
+        body = messages[0].get_payload(decode=True).decode()
+        assert "They have no email address" in body
+
+    def test_admin_gets_the_user_warning(self, portal, boss):
+        set_expiry(boss, "siteadmin", days(14))
+        _, messages = self.run(portal)
+        to_siteadmin = [m for m in messages if m["To"] == "siteadmin@example.org"]
+        assert len(to_siteadmin) == 1
+        assert subject_of(to_siteadmin[0]).startswith("Your account")
+        assert "boss@example.org" in self.to(messages)
+
+    def test_users_see_their_own_date(self, portal, boss):
+        set_expiry(boss, "eliza", days(10))
+        with session(portal, "eliza") as s:
+            assert s.get("@users/eliza").json()[FIELD] == days(10)
+
+    def test_view_sends_warnings(self, portal, boss):
+        set_expiry(boss, "eliza", days(3))
+        with session(portal) as s:
+            response = s.get("@@notify-expired-users")
+        assert response.status_code == 200
+        assert "Sent 2 warning(s)" in response.text
+
+    def test_plugin_from_before_warnings(self, portal, boss, plugin):
+        del plugin._warned
+        set_expiry(boss, "eliza", days(14))
+        sent, _ = self.run(portal)
+        assert len(sent) == 2
+        assert self.run(portal) == ([], [])
+
+
 class TestClassicSessionCookie:
     def test_expired_ticket_is_blanked(self, portal, boss, plugin):
         from plone.session import tktauth

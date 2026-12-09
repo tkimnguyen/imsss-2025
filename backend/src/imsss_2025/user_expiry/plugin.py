@@ -14,7 +14,8 @@ It plays three parts:
   login form, HTTP basic auth), a Volto token, and a classic session cookie
   that the user got before their account expired.
 - **Notifications:** it remembers which expiry dates it has already emailed
-  about, so each one is sent once.
+  about, and which warnings it has sent before each one, so each is sent
+  once.
 """
 
 from AccessControl import ClassSecurityInfo
@@ -58,6 +59,7 @@ class UserExpiryPlugin(BasePlugin):
         self.title = title
         self._expiry = OOBTree()
         self._notified = OOBTree()
+        self._warned = OOBTree()
 
     # Expiry dates
 
@@ -75,8 +77,15 @@ class UserExpiryPlugin(BasePlugin):
             self._expiry[user_id] = value
         elif user_id in self._expiry:
             del self._expiry[user_id]
-        if user_id in self._notified:
-            del self._notified[user_id]
+        for storage in self._storages()[1:]:
+            if user_id in storage:
+                del storage[user_id]
+
+    def _storages(self):
+        # _warned came after the plugin was first installed on the live site.
+        if getattr(self, "_warned", None) is None:
+            self._warned = OOBTree()
+        return (self._expiry, self._notified, self._warned)
 
     @security.private
     def expiries(self):
@@ -91,6 +100,24 @@ class UserExpiryPlugin(BasePlugin):
     @security.private
     def mark_notified(self, user_id):
         self._notified[user_id] = self.get_expiry(user_id)
+
+    @security.private
+    def was_warned(self, user_id, kind):
+        """Whether this kind of warning went out for the current expiry date."""
+        expiry = self.get_expiry(user_id)
+        warned = getattr(self, "_warned", None) or {}
+        sent_for, kinds = warned.get(user_id, ("", ()))
+        return bool(expiry) and sent_for == expiry and kind in kinds
+
+    @security.private
+    def mark_warned(self, user_id, kind):
+        expiry = self.get_expiry(user_id)
+        warned = self._storages()[2]
+        sent_for, kinds = warned.get(user_id, ("", ()))
+        if sent_for != expiry:
+            kinds = ()
+        if kind not in kinds:
+            warned[user_id] = (expiry, (*kinds, kind))
 
     # IPropertiesPlugin
 
@@ -120,7 +147,7 @@ class UserExpiryPlugin(BasePlugin):
 
     @security.private
     def deleteUser(self, user_id):
-        for storage in (self._expiry, self._notified):
+        for storage in self._storages():
             if user_id in storage:
                 del storage[user_id]
 

@@ -11,6 +11,11 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
+#. Default: "Close"
+#: components/UserExpiry/ExpiryBanner
+msgid "Close"
+msgstr ""
+
 #. Default: "Expired {date}"
 #: components/UserExpiry/UserExpiry
 msgid "Expired {date}"
@@ -24,4 +29,24 @@ msgstr ""
 #. Default: "This account has expired: the user can't log in."
 #: components/UserExpiry/UserExpiry
 msgid "This account has expired: the user can't log in."
+msgstr ""
+
+#. Default: "To keep it, ask the site administrators to extend it."
+#: components/UserExpiry/ExpiryBanner
+msgid "To keep it, ask the site administrators to extend it."
+msgstr ""
+
+#. Default: "Your account on this site expires at the end of today, {date}."
+#: components/UserExpiry/ExpiryBanner
+msgid "Your account on this site expires at the end of today, {date}."
+msgstr ""
+
+#. Default: "Your account on this site expires at the end of tomorrow, {date}."
+#: components/UserExpiry/ExpiryBanner
+msgid "Your account on this site expires at the end of tomorrow, {date}."
+msgstr ""
+
+#. Default: "Your account on this site expires at the end of {date}, in {days} days."
+#: components/UserExpiry/ExpiryBanner
+msgid "Your account on this site expires at the end of {date}, in {days} days."
 msgstr ""
