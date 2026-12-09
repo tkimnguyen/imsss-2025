@@ -4,6 +4,11 @@
            prefix="plone"
            purge="false"
   >
-    <value key="email_from_name">IMSSS 2025</value>
+    <value key="email_from_name">IMSSS</value>
+    <!-- msmtpd on the server listens on localhost:25 and relays through the
+         same account as the server's alerts, which sends as this address. -->
+    <value key="email_from_address">servers@designinterventionsystems.com</value>
+    <value key="smtp_host">localhost</value>
+    <value key="smtp_port">25</value>
   </records>
 </registry>

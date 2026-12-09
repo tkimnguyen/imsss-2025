@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<registry>
+  <!-- The address in password reset emails. Change it when the site moves
+       to another domain. -->
+  <records interface="plone.volto.interfaces.IVoltoSettings"
+           prefix="volto"
+           purge="false"
+  >
+    <value key="frontend_domain">https://new.imsss.net</value>
+  </records>
+</registry>
