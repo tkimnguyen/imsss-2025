@@ -1,10 +1,60 @@
 /* --------------------------------------------------
+ * IMSSS colours, shared by the front page and the
+ * rest of the site.
+ * -------------------------------------------------- */
+
+$imsss-burgundy: #762b29;
+$imsss-burgundy-dark: #5f211f;
+$imsss-parchment: #f2efec;
+$imsss-serif: Georgia, 'Times New Roman', serif;
+$imsss-phone: 767px;
+
+/*
+ * A VLT card (.card > .card-inner > .card-summary)
+ * in one of the IMSSS colours. VLT paints the card's
+ * visible surface on .card-inner, so colour both.
+ */
+@mixin imsss-card($background, $foreground) {
+  .card,
+  .card-inner {
+    border: 0;
+    background-color: $background;
+    box-shadow: none;
+  }
+
+  .card-summary {
+    background: transparent;
+  }
+
+  h2.title,
+  h2.title a,
+  .description,
+  .headline,
+  .headline span {
+    color: $foreground !important;
+  }
+
+  h2.title {
+    font-family: $imsss-serif;
+    font-weight: 400;
+  }
+}
+
+@mixin imsss-burgundy-card {
+  @include imsss-card($imsss-burgundy, #fff);
+}
+
+@mixin imsss-parchment-card {
+  @include imsss-card($imsss-parchment, $imsss-burgundy);
+}
+
+/* --------------------------------------------------
  * IMSSS navigation
  * -------------------------------------------------- */
 
 #navigation .desktop-menu > li > a.item {
-  color: #762b29;
-  font-family: Georgia, 'Times New Roman', serif;
+  color: $imsss-burgundy;
+  font-family: $imsss-serif;
   font-size: 15px;
   font-weight: 400;
 
@@ -173,7 +223,7 @@
   .hero-block-text p,
   .hero-block-meta {
     color: #fff;
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: $imsss-serif;
   }
 
   .hero-block-text h2 {
@@ -193,7 +243,7 @@
     margin-top: 16px;
     margin-right: auto;
     margin-left: auto;
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: $imsss-serif;
 
     /*
      * Normal and visited states
@@ -234,7 +284,9 @@
  * Homepage feature cards
  *
  * Journal / Congress / News grid immediately
- * following the Hero.
+ * following the Hero. Their colours come from the
+ * grid block rules below; this sets their size,
+ * type and icons.
  * -------------------------------------------------- */
 
 .eea.hero-block + .gridBlock {
@@ -252,26 +304,14 @@
     width: 100%;
     margin: 0;
 
-    /*
-     * The parent card gets the IMSSS burgundy.
-     */
     .card {
       width: 100%;
       min-height: 320px;
-      border: 0;
-      background-color: #762b29;
-      box-shadow: none;
     }
 
-    /*
-     * VLT actually paints the visible contained-card
-     * surface on .card-inner. This is why setting only
-     * .card to burgundy did not initially show.
-     */
     .card-inner {
       height: 100%;
       min-height: 320px;
-      background-color: #762b29;
     }
 
     /*
@@ -283,7 +323,6 @@
       flex-direction: column;
       justify-content: center;
       padding: 36px;
-      background: transparent;
     }
 
     /*
@@ -293,22 +332,14 @@
      *
      * rather than .headline.
      */
-    h2.title,
-    h2.title a {
-      color: #fff !important;
-      font-family: Georgia, 'Times New Roman', serif;
-      font-weight: 400;
-      text-transform: uppercase;
-    }
-
     h2.title {
       margin: 0 0 20px;
       line-height: 1.1;
+      text-transform: uppercase;
     }
 
     .description {
-      color: #fff !important;
-      font-family: Georgia, 'Times New Roman', serif;
+      font-family: $imsss-serif;
       line-height: 1.5;
     }
 
@@ -351,28 +382,133 @@
     }
   }
 
-  /* Middle feature card */
-  .ui.grid > .column:nth-child(2) {
-    .block.teaser {
-      .card,
-      .card-inner {
-        background-color: #f2efec;
-      }
-
-      h2.title,
-      h2.title a,
-      .description {
-        color: #762b29 !important;
-      }
-    }
-  }
-
   .eea.hero-block + .gridBlock .image-wrapper {
     display: block !important;
     height: 100px !important;
     min-height: 100px !important;
     flex: 0 0 100px !important;
-    background-color: #5f211f;
+    background-color: $imsss-burgundy-dark;
+  }
+}
+
+/* --------------------------------------------------
+ * Alternating cards in grids
+ *
+ * Every grid block and grid listing alternates
+ * burgundy and parchment cards, as on the front
+ * page. With two columns, a checkerboard, so the
+ * colours alternate down each column too. Only on
+ * the default (white) background: a block that an
+ * editor gave a colour keeps VLT's cards.
+ * -------------------------------------------------- */
+
+.block.gridBlock.has--background-color--default .ui.grid > .column {
+  &:nth-child(odd) {
+    @include imsss-burgundy-card;
+  }
+
+  &:nth-child(even) {
+    @include imsss-parchment-card;
+  }
+}
+
+.block.gridBlock.two.has--background-color--default .ui.grid > .column {
+  &:nth-child(4n + 1),
+  &:nth-child(4n + 4) {
+    @include imsss-burgundy-card;
+  }
+
+  &:nth-child(4n + 2),
+  &:nth-child(4n + 3) {
+    @include imsss-parchment-card;
+  }
+}
+
+.block.listing.grid.has--background-color--default .listing-item {
+  &:nth-child(4n + 1),
+  &:nth-child(4n + 4) {
+    @include imsss-burgundy-card;
+  }
+
+  &:nth-child(4n + 2),
+  &:nth-child(4n + 3) {
+    @include imsss-parchment-card;
+  }
+}
+
+/* One column on phones: plain odd/even. */
+@media only screen and (max-width: $imsss-phone) {
+  .block.gridBlock.two .ui.grid > .column,
+  .block.listing.grid.has--background-color--default .listing-item {
+    &:nth-child(odd) {
+      @include imsss-burgundy-card;
+    }
+
+    &:nth-child(even) {
+      @include imsss-parchment-card;
+    }
+  }
+}
+
+/* --------------------------------------------------
+ * Lists: parchment and white rows
+ *
+ * News, events and other lists (listing blocks
+ * shown as a list or with summaries) alternate
+ * parchment and white rows instead of black rules
+ * between items. Not on the front page.
+ * -------------------------------------------------- */
+
+body:not(.contenttype-plone-site) {
+  .block.listing.default.has--background-color--default,
+  .block.listing.summary.has--background-color--default {
+    .listing-item {
+      padding: 24px 28px !important;
+      border-bottom: none !important;
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+
+      &:nth-child(odd) {
+        background-color: $imsss-parchment;
+      }
+
+      &:nth-child(even) {
+        background-color: #fff;
+      }
+
+      .card,
+      .card-inner,
+      .card-summary {
+        background: transparent;
+      }
+
+      h2.title,
+      h2.title a {
+        color: $imsss-burgundy;
+        font-family: $imsss-serif;
+        font-weight: 400;
+      }
+    }
+  }
+}
+
+/* --------------------------------------------------
+ * Headings
+ *
+ * Page titles, headings in pages and listing titles
+ * in burgundy Georgia, like the navigation and the
+ * front-page cards. Not on the front page. Card
+ * titles get their colours from the card rules.
+ * -------------------------------------------------- */
+
+body:not(.contenttype-plone-site) {
+  h1.documentFirstHeading,
+  #page-document h2:not(.title),
+  #page-document h3:not(.title),
+  .block.listing h2.headline {
+    color: $imsss-burgundy;
+    font-family: $imsss-serif;
+    font-weight: 400;
   }
 }
 
