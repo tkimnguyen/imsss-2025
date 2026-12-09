@@ -4,6 +4,7 @@ import EventView from '../components/EventView/EventView';
 import EventSummary from '../components/EventSummary/EventSummary';
 import ExpiryBanner from '../components/UserExpiry/ExpiryBanner';
 import { myExpiry } from '../components/UserExpiry/myExpiry';
+import UserGuide from '../components/UserGuide/UserGuide';
 
 export default function install(config: ConfigType) {
   // Language settings
@@ -76,6 +77,15 @@ export default function install(config: ConfigType) {
     slot: 'aboveHeader',
     name: 'ExpiryBanner',
     component: ExpiryBanner,
+  });
+
+  // The Plone user guide: a link in the personal tools menu, and a banner
+  // the first time someone is logged in. After the expiry banner, so that
+  // one comes first.
+  config.registerSlotComponent({
+    slot: 'aboveHeader',
+    name: 'UserGuide',
+    component: UserGuide,
   });
 
   return config;

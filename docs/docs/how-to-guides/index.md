@@ -24,6 +24,7 @@ https://diataxis.fr/how-to-guides/
 
 back-up-and-restore
 expire-an-account
+find-the-user-guide
 recover-the-server
 fix-an-unresponsive-site
 fix-a-502

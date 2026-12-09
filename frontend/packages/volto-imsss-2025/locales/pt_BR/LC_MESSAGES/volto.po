@@ -18,6 +18,7 @@ msgstr ""
 
 #. Default: "Close"
 #: components/UserExpiry/ExpiryBanner
+#: components/UserGuide/UserGuide
 msgid "Close"
 msgstr ""
 
@@ -31,6 +32,11 @@ msgstr ""
 msgid "Expires {date}"
 msgstr ""
 
+#. Default: "New to editing this site? The Plone {guide} explains how to add and edit pages, images and events. You'll always find it under {menuItem} in the menu behind the person icon in the editing toolbar (on a phone, tap ••• first). If you get stuck, the site administrators are happy to help."
+#: components/UserGuide/UserGuide
+msgid "New to editing this site? The Plone {guide} explains how to add and edit pages, images and events. You'll always find it under {menuItem} in the menu behind the person icon in the editing toolbar (on a phone, tap ••• first). If you get stuck, the site administrators are happy to help."
+msgstr ""
+
 #. Default: "This account has expired: the user can't log in."
 #: components/UserExpiry/UserExpiry
 msgid "This account has expired: the user can't log in."
@@ -39,6 +45,16 @@ msgstr ""
 #. Default: "To keep it, ask the site administrators to extend it."
 #: components/UserExpiry/ExpiryBanner
 msgid "To keep it, ask the site administrators to extend it."
+msgstr ""
+
+#. Default: "User guide"
+#: components/UserGuide/UserGuide
+msgid "User guide"
+msgstr ""
+
+#. Default: "User guide (opens in a new tab)"
+#: components/UserGuide/UserGuide
+msgid "User guide (opens in a new tab)"
 msgstr ""
 
 #. Default: "Your account on this site expires at the end of today, {date}."
@@ -54,4 +70,9 @@ msgstr ""
 #. Default: "Your account on this site expires at the end of {date}, in {days} days."
 #: components/UserExpiry/ExpiryBanner
 msgid "Your account on this site expires at the end of {date}, in {days} days."
+msgstr ""
+
+#. Default: "user guide"
+#: components/UserGuide/UserGuide
+msgid "user guide"
 msgstr ""
