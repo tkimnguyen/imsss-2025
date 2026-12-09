@@ -4,6 +4,7 @@ import EventView from '../components/EventView/EventView';
 import EventSummary from '../components/EventSummary/EventSummary';
 import ExpiryBanner from '../components/UserExpiry/ExpiryBanner';
 import { myExpiry } from '../components/UserExpiry/myExpiry';
+import { contactFormToken } from '../components/ContactForm/contactForm';
 import UserGuide from '../components/UserGuide/UserGuide';
 
 export default function install(config: ConfigType) {
@@ -69,6 +70,9 @@ export default function install(config: ConfigType) {
     name: 'FooterLogin',
     component: FooterLogin,
   });
+
+  // The contact form's spam-check token (customized ContactForm).
+  config.addonReducers = { ...config.addonReducers, contactFormToken };
 
   // The warning banner for a logged-in user whose account expires soon, at
   // the very top of every page.

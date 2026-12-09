@@ -23,6 +23,15 @@
       post_handler=".user_expiry.setup.install"
       />
 
+  <!-- Its own profile too, for the same reason. -->
+  <genericsetup:registerProfile
+      name="contact_form"
+      title="IMSSS 2025: Contact form recipient"
+      description="A Mail control panel setting for where contact form messages go"
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      directory="profiles/contact_form"
+      />
+
   <genericsetup:registerProfile
       name="initial"
       title="IMSSS 2025: Example content"

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<registry>
+  <!-- Shown in the Mail control panel (contact_form/controlpanel.py). -->
+  <record name="plone.contact_form_recipient">
+    <field type="plone.registry.field.ASCIILine">
+      <title>Contact form recipient</title>
+      <description>Messages sent with the site's contact form go to this address. Leave it empty to send them to the site 'From' address.</description>
+      <required>False</required>
+    </field>
+  </record>
+</registry>

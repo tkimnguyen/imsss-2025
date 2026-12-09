@@ -589,3 +589,13 @@ body:not(.contenttype-plone-site) {
     color: #fff;
   }
 }
+
+// The contact form's honeypot field (see ContactForm.jsx): off the page, so
+// people don't see it, but still in the form for spam bots to fill in.
+.imsss-honeypot {
+  position: absolute;
+  left: -10000px;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+}
