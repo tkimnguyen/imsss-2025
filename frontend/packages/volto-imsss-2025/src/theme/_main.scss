@@ -538,11 +538,12 @@ body:not(.contenttype-plone-site) {
   }
 }
 
-// The banner for a logged-in user whose account expires soon: parchment
-// from 14 days before, burgundy on the day before and the last day.
+// Banners at the top of the page for logged-in users: the account expiry
+// warning (parchment from 14 days before, burgundy on the day before and
+// the last day) and the user guide.
 // Above VLT's closed search bar, which waits just above the header and so
 // would show over the banner: its header container has z-index 12.
-.imsss-expiry-banner {
+.imsss-banner {
   position: relative;
   z-index: 13;
   display: flex;
@@ -561,6 +562,11 @@ body:not(.contenttype-plone-site) {
     font-size: 1.05rem;
   }
 
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
   .close {
     flex: none;
     padding: 0 0.4rem;
@@ -577,7 +583,7 @@ body:not(.contenttype-plone-site) {
     }
   }
 
-  &.last {
+  &.imsss-expiry-banner.last {
     border-bottom-color: $imsss-burgundy-dark;
     background: $imsss-burgundy;
     color: #fff;

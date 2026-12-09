@@ -10,9 +10,9 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { defineMessages, useIntl } from 'react-intl';
-import jwtDecode from 'jwt-decode';
 import config from '@plone/volto/registry';
 import useInBrowser from '../SiteTimeZone/useInBrowser';
+import useUserId from '../../helpers/useUserId';
 import { daysUntil, formatExpiry, warningPhase } from './expiry';
 import { getMyExpiry } from './myExpiry';
 
@@ -56,14 +56,8 @@ const ExpiryBanner = () => {
   const intl = useIntl();
   const dispatch = useDispatch();
   const inBrowser = useInBrowser();
-  const token = useSelector((state) => state.userSession?.token);
+  const userId = useUserId();
   const mine = useSelector((state) => state.myExpiry);
-  let userId = null;
-  try {
-    userId = token ? jwtDecode(token).sub : null;
-  } catch {
-    userId = null;
-  }
 
   useEffect(() => {
     if (userId && mine?.userId !== userId) {
@@ -107,7 +101,7 @@ const ExpiryBanner = () => {
 
   return (
     <div
-      className={`imsss-expiry-banner ${phase}`}
+      className={`imsss-banner imsss-expiry-banner ${phase}`}
       role="status"
       aria-live="polite"
     >
