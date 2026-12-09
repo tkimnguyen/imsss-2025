@@ -27,7 +27,8 @@ Nothing else changes: their pages stay, and so do their roles and groups.
 2. In the user's row, open the {guilabel}`…` menu and choose {guilabel}`Edit`.
 3. Set {guilabel}`Expiry date`, and save.
 
-The date then shows under the user's name: "Expires …", or in red "Expired …" once it has passed.
+The date then shows under the user's name.
+Once it has passed, it says "Expired" in red.
 
 You can also set it when you add a user.
 
