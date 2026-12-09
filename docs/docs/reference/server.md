@@ -425,6 +425,26 @@ systemctl list-timers imsss-expired-users.timer
 journalctl -u imsss-expired-users.service -n 20 --no-pager
 ```
 
+## Contact form
+
+The contact form, `/contact-form`, is Volto's, customized in the frontend add-on.
+It posts to `@email-notification`, which sends the message with Plone's `contact-info` view.
+The backend add-on replaces both, with the Mail control panel and a token service; see {doc}`../how-to-guides/choose-where-contact-form-messages-go`.
+
+- The Mail control panel (`@controlpanels/mail`) has an extra field, the registry record `plone.contact_form_recipient`.
+  Messages go there, or to `plone.email_from_address` when it's empty.
+  They're always sent from `plone.email_from_address`, which the mail relay requires, with `Reply-To` set to the visitor.
+- `@contact-form-token` returns a token: the time it was issued, signed with the site's keyring (`plone.keyring`, the `_system` ring).
+  The form fetches one when it opens.
+- `@email-notification` refuses a message without a valid token, or with one issued less than 3 seconds or more than 24 hours earlier.
+  It accepts, but doesn't send, a message with the hidden `website` field (a honeypot) filled in, and logs that.
+- Plone's classic contact form, `contact-info`, returns 404, so it can't be used to get around those checks.
+  It was reachable at `/++api++/contact-info`.
+- If sending fails, the visitor sees an error, and the backend logs it, instead of a "sent" message.
+
+new.imsss.net doesn't have the add-on's default profile installed, so the record was added on its own with the `imsss_2025:contact_form` profile.
+Until it is, the Mail control panel is Plone's standard one.
+
 ## Backups
 
 The server is a Linode, and the Linode Backup Service backs up its whole disk automatically.

@@ -1,0 +1,32 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:plone="http://namespaces.plone.org/plone"
+    >
+
+  <!-- These are registered for IPloneSiteRoot, more specific than the ones
+       plone.restapi registers, rather than for this add-on's browser layer:
+       new.imsss.net doesn't have the add-on's default profile, so not its
+       layer. The contact-info view is in ../overrides.zcml. -->
+
+  <adapter
+      factory=".controlpanel.MailWithContactControlpanel"
+      name="mail"
+      />
+
+  <plone:service
+      method="GET"
+      factory=".services.ContactFormTokenGet"
+      for="plone.base.interfaces.siteroot.IPloneSiteRoot"
+      permission="zope2.View"
+      name="@contact-form-token"
+      />
+
+  <plone:service
+      method="POST"
+      factory=".services.CheckedEmailNotificationPost"
+      for="plone.base.interfaces.siteroot.IPloneSiteRoot"
+      permission="zope2.View"
+      name="@email-notification"
+      />
+
+</configure>

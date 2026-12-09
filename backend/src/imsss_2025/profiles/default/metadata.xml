@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <metadata>
-  <version>1001</version>
+  <version>1002</version>
   <dependencies>
     <dependency>profile-plone.volto:default</dependency>
     <dependency>profile-plone.app.caching:default</dependency>
     <dependency>profile-plone.app.caching:with-caching-proxy</dependency>
     <dependency>profile-imsss_2025:user_expiry</dependency>
+    <dependency>profile-imsss_2025:contact_form</dependency>
   </dependencies>
 </metadata>

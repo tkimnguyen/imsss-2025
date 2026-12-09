@@ -20,6 +20,9 @@ class Layer(PloneSandboxLayer):
 
         self.loadZCML(package=plone.restapi)
         self.loadZCML(package=imsss_2025)
+        # Plone loads it with includeOverrides; loading it afterwards has the
+        # same effect here.
+        self.loadZCML(name="overrides.zcml", package=imsss_2025)
 
     def setUpPloneSite(self, portal):
         applyProfile(portal, "imsss_2025:default")

@@ -23,6 +23,7 @@ https://diataxis.fr/how-to-guides/
 :maxdepth: 1
 
 back-up-and-restore
+choose-where-contact-form-messages-go
 expire-an-account
 find-the-user-guide
 recover-the-server

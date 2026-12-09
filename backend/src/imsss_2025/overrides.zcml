@@ -1,0 +1,15 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:browser="http://namespaces.zope.org/browser"
+    >
+
+  <!-- Plone's contact-info view is for any context, so it's replaced here
+       rather than registered for something more specific. -->
+  <browser:page
+      name="contact-info"
+      for="*"
+      class=".contact_form.view.ContactInfo"
+      permission="zope.Public"
+      />
+
+</configure>
