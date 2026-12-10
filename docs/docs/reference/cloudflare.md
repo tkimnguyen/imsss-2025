@@ -141,6 +141,7 @@ The rule sets:
 
 - {guilabel}`Cache eligibility` to {guilabel}`Eligible for cache`
 - {guilabel}`Edge TTL` to {guilabel}`Ignore cache-control header and use this TTL`, with 5 minutes
+- a {guilabel}`Status code TTL` for the range 400 to 599 set to {guilabel}`No cache`, since December 10, 2026, so that Cloudflare never keeps a "not found" or server error page
 - {guilabel}`Browser TTL` to {guilabel}`Respect origin TTL`, so that browsers don't keep pages for the zone's default of 4 hours
 
 Volto keeps a logged-in user's session in the `auth_token` cookie, so editors always get live pages.
@@ -153,6 +154,7 @@ To show it at once, go to {guilabel}`Caching` → {guilabel}`Configuration` → 
 {guilabel}`Purge Everything` empties the whole zone's cache, including `imsss.net`'s.
 
 The response header `cf-cache-status` shows `HIT` for a page served from the cache, `MISS` for one fetched from the server, and `DYNAMIC` for one that isn't cached.
+An error page shows `MISS` or `EXPIRED` every time, never `HIT`.
 Each Cloudflare data center keeps its own copy, so the first request through each one is a `MISS`.
 
 ## Page content
