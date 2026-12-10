@@ -10,6 +10,7 @@ myst:
 # Choose where contact form messages go
 
 Visitors can write to IMSSS with the contact form at [new.imsss.net/contact-form](https://new.imsss.net/contact-form).
+They find it with the {guilabel}`Contact us` link at the top of the footer, on every page.
 You choose who receives their messages.
 
 You need to be a Manager or a Site Administrator.

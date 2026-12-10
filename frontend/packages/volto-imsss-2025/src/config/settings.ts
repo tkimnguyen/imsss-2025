@@ -1,5 +1,6 @@
 import type { ConfigType } from '@plone/registry';
 import FooterLogin from '../components/FooterLogin/FooterLogin';
+import FooterContact from '../components/FooterContact/FooterContact';
 import EventView from '../components/EventView/EventView';
 import EventSummary from '../components/EventSummary/EventSummary';
 import ExpiryBanner from '../components/UserExpiry/ExpiryBanner';
@@ -69,6 +70,13 @@ export default function install(config: ConfigType) {
     slot: 'postFooter',
     name: 'FooterLogin',
     component: FooterLogin,
+  });
+
+  // A "Contact us" link at the top of the footer on every page.
+  config.registerSlotComponent({
+    slot: 'footer',
+    name: 'FooterContact',
+    component: FooterContact,
   });
 
   // The contact form's spam-check token (customized ContactForm).
