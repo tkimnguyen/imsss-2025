@@ -143,6 +143,22 @@ $imsss-phone: 767px;
   }
 }
 
+/* A card with only a picture (an Image item without a title) still gets an
+ * empty caption, which left a blank strip under the picture. */
+.listing-item.image-listing .card-summary:has(> .title:only-child:empty) {
+  display: none;
+}
+
+/* The footer keeps room for social links and a logo, which this site doesn't
+ * have, so "Contact us" sat far above the rest of the footer. */
+#footer .follow-us-links-and-logo:has(> .followus-and-links:empty) {
+  display: none;
+}
+
+#footer .footer-contact + .post-footer {
+  padding-top: 24px;
+}
+
 /* "Contact us", at the top of the footer on every page */
 #footer .footer-contact {
   padding: 32px 0 8px;
