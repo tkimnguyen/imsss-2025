@@ -31,7 +31,13 @@ BACKEND_SERVICE=imsss-backend.service
 
 log() { echo "==> $*"; }
 fail() { echo "ERROR: $*" >&2; exit 1; }
-as_plone() { runuser -u plone -- env PATH="$NODE_BIN:/usr/local/bin:/usr/bin:/bin" CI=1 "$@"; }
+# uv, for the backend's make sync, is in plone's ~/.local/bin. pnpm may need
+# to rebuild node_modules from scratch (say, after .npmrc changes), which it
+# otherwise asks about and, without a terminal, refuses.
+as_plone() {
+    runuser -u plone -- env PATH="$NODE_BIN:/home/plone/.local/bin:/usr/local/bin:/usr/bin:/bin" \
+        CI=1 npm_config_confirm_modules_purge=false "$@"
+}
 git_plone() { as_plone git -C "$CHECKOUT" "$@"; }
 changed() { git_plone diff --quiet "$CURRENT" "$TARGET" -- "$@" && return 1 || return 0; }
 
