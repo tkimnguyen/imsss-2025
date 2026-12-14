@@ -28,6 +28,7 @@ dependencies = [
     "plone.restapi",
     "plone.volto",
     "kitconcept.voltolighttheme==7.8.6",
+    "collective.accountexpiry==1.0.0",
 ]
 
 [project.optional-dependencies]

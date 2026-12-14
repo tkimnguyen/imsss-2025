@@ -3,8 +3,7 @@ import FooterLogin from '../components/FooterLogin/FooterLogin';
 import FooterContact from '../components/FooterContact/FooterContact';
 import EventView from '../components/EventView/EventView';
 import EventSummary from '../components/EventSummary/EventSummary';
-import ExpiryBanner from '../components/UserExpiry/ExpiryBanner';
-import { myExpiry } from '../components/UserExpiry/myExpiry';
+import ExpiryBanner from '@plone-collective/volto-account-expiry/components/ExpiryBanner';
 import { contactFormToken } from '../components/ContactForm/contactForm';
 import UserGuide from '../components/UserGuide/UserGuide';
 
@@ -18,6 +17,13 @@ export default function install(config: ConfigType) {
   // event as midnight to 23:59:59 in this zone; the event view needs it to
   // show the right day to visitors elsewhere.
   config.settings.siteTimeZone = 'America/Chicago';
+
+  // collective.accountexpiry counts the days to an account's expiry in the
+  // same time zone.
+  config.settings.accountExpiry = {
+    ...config.settings.accountExpiry,
+    timeZone: config.settings.siteTimeZone,
+  };
 
   // The IMSSS colours in the block colour picker (a block's style settings),
   // after VLT's Default and Grey. "high-contrast" is the colour of cards in a
@@ -82,12 +88,13 @@ export default function install(config: ConfigType) {
   // The contact form's spam-check token (customized ContactForm).
   config.addonReducers = { ...config.addonReducers, contactFormToken };
 
-  // The warning banner for a logged-in user whose account expires soon, at
-  // the very top of every page.
-  config.addonReducers = { ...config.addonReducers, myExpiry };
+  // collective.accountexpiry's warning banner, for a logged-in user whose
+  // account expires soon: moved from above the content to the very top of
+  // every page, like the user guide banner. The add-on loads first.
+  config.unRegisterSlotComponent('aboveContent', 'AccountExpiryBanner', 0);
   config.registerSlotComponent({
     slot: 'aboveHeader',
-    name: 'ExpiryBanner',
+    name: 'AccountExpiryBanner',
     component: ExpiryBanner,
   });
 

@@ -3,4 +3,5 @@
   <include package="plone.restapi" />
   <include package="plone.volto" />
   <include package="plone.app.caching" />
+  <include package="collective.accountexpiry" />
 </configure>
