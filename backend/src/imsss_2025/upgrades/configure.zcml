@@ -23,7 +23,7 @@
       >
     <genericsetup:upgradeDepends
         title="Add account expiry dates"
-        import_profile="imsss_2025:user_expiry"
+        import_profile="collective.accountexpiry:default"
         />
   </genericsetup:upgradeSteps>
 
@@ -37,6 +37,15 @@
         import_profile="imsss_2025:contact_form"
         />
   </genericsetup:upgradeSteps>
+
+  <genericsetup:upgradeStep
+      title="Use collective.accountexpiry for account expiry dates"
+      description="Installs the add-on, and saves the expiry plugin again under the add-on's class. The dates are kept."
+      profile="imsss_2025:default"
+      source="1002"
+      destination="1003"
+      handler=".accountexpiry.migrate"
+      />
 
   <!-- -*- extra stuff goes here -*- -->
 

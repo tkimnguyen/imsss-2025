@@ -379,13 +379,15 @@ It doesn't change the live password, and the live password isn't stored in this 
 ## Account expiry dates
 
 Managers and Site Administrators can give an account an expiry date; see {doc}`../how-to-guides/expire-an-account`.
-The backend add-on keeps the dates in a PAS plugin, `acl_users/user_expiry`, which is first in the authentication and properties plugin lists:
+The feature is the [collective.accountexpiry](https://github.com/collective/collective.accountexpiry) add-on: `collective.accountexpiry` in the backend, and `@plone-collective/volto-account-expiry` in the frontend.
+The backend part keeps the dates in a PAS plugin, `acl_users/user_expiry`, which is first in the authentication and properties plugin lists:
 
 - For an expired account, it blanks the login's password, the Volto token or the classic session cookie before the other plugins check them, so the request is anonymous.
   The account can log in on its expiry date, in the site's time zone (Site Setup → Date and Time).
 - It refuses a change to the date from anyone without the "Plone Site Setup: Users and Groups" permission, and `@userschema` leaves the field out for them.
 
-new.imsss.net doesn't have the add-on's default profile installed, so the feature was added on its own with the `imsss_2025:user_expiry` profile.
+new.imsss.net doesn't have the imsss_2025 default profile installed, so the add-on was installed on its own.
+The site first had its own copy of this code; `imsss_2025.upgrades.accountexpiry.migrate` moved it to the add-on and kept the dates.
 
 The emails come from `imsss-expired-users.timer`, which runs `imsss-expired-users.service` daily at 12:15 UTC (06:15 US Central in winter).
 It calls `@@notify-expired-users` on the backend at `localhost:8080`.
@@ -394,7 +396,7 @@ It warns the user, and the Managers and Site Administrators, 14 days before an a
 Then it emails the Managers and Site Administrators once the account has expired.
 Each email goes out once per expiry date; the plugin remembers which.
 
-The banner that logged-in users see in their last 14 days is in the frontend add-on: it reads the user's own `expiry_date` from `@users/<id>`, and remembers in the browser's local storage that they closed it.
+The banner that logged-in users see in their last 14 days is in the add-on's frontend part, moved to the top of the page and given the IMSSS colours in `volto-imsss-2025`: it reads the user's own `expiry_date` from `@users/<id>`, and remembers in the browser's local storage that they closed it.
 
 ```ini
 # /etc/systemd/system/imsss-expired-users.service

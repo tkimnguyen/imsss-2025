@@ -574,20 +574,23 @@ body:not(.contenttype-plone-site) {
   clear: both;
 }
 
-// Users control panel: the account expiry date under each user's name.
-.users-control-panel .user-expiry {
-  color: #555;
-  font-size: 0.9em;
-
-  &.expired {
-    color: #b0001a;
-    font-weight: bold;
-  }
+// collective.accountexpiry's banner and Users control panel dates, in the
+// IMSSS colours: parchment from 14 days before, burgundy on the day before
+// and the last day.
+:root {
+  --account-expiry-background: #{$imsss-parchment};
+  --account-expiry-foreground: #{$imsss-burgundy-dark};
+  --account-expiry-border: #{$imsss-burgundy};
+  --account-expiry-last-background: #{$imsss-burgundy};
+  --account-expiry-last-foreground: #fff;
+  --account-expiry-last-border: #{$imsss-burgundy-dark};
 }
 
-// Banners at the top of the page for logged-in users: the account expiry
-// warning (parchment from 14 days before, burgundy on the day before and
-// the last day) and the user guide.
+.account-expiry-banner p {
+  font-family: $imsss-serif;
+}
+
+// The user guide banner at the top of the page for logged-in users.
 // Above VLT's closed search bar, which waits just above the header and so
 // would show over the banner: its header container has z-index 12.
 .imsss-banner {
@@ -628,12 +631,6 @@ body:not(.contenttype-plone-site) {
       outline: 2px solid currentColor;
       outline-offset: 2px;
     }
-  }
-
-  &.imsss-expiry-banner.last {
-    border-bottom-color: $imsss-burgundy-dark;
-    background: $imsss-burgundy;
-    color: #fff;
   }
 }
 
