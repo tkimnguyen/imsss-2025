@@ -31,7 +31,7 @@ All paths below are relative to the checkout at `/home/plone/imsss.net-plone-6.1
 
 | Path | Contents |
 | --- | --- |
-| `backend/.venv/` | Python 3.12 virtual environment with Plone 6.1.3 |
+| `backend/.venv/` | Python 3.12 virtual environment with Plone 6.1.7 |
 | `backend/instance/etc/zope.conf` | Zope configuration, including the database paths |
 | `backend/instance/etc/zope.ini` | WSGI configuration; listens on `localhost:8080` with 4 threads |
 | `backend/instance/var/filestorage/Data.fs` | The ZODB database |
