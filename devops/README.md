@@ -60,7 +60,7 @@ Visitors with the site already open may need to reload the page to get the new v
 The script reads a GitHub token from `/etc/imsss-deploy.env`, as `GITHUB_TOKEN=...`.
 Use a fine-grained personal access token for `tkimnguyen/imsss-2025` only, with read access to Actions.
 Keep the file owned by root with mode 600.
-The current token was created on October 28, 2026, and expires on December 27, 2026, so renew it before then.
+The current token was created on December 19, 2026, and expires on December 19, 2027, so renew it before then.
 
 #### Backend configuration changes
 
