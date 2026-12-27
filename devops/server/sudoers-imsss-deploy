@@ -1,0 +1,4 @@
+# Installed on the server as /etc/sudoers.d/imsss-deploy, owned by root, mode 440.
+# Lets the deploy user run the deploy script as root, and nothing else.
+# imsss-deploy checks its argument itself.
+deploy ALL=(root) NOPASSWD: /usr/local/sbin/imsss-deploy

@@ -56,6 +56,9 @@ All paths below are relative to the checkout at `/home/plone/imsss.net-plone-6.1
 | `frontend/core/packages/volto/build.prev/` | The previous build, kept by `devops/scripts/deploy.sh` so a deploy can go back to it |
 | `frontend/core/packages/volto/build.new/`, `build.failed/` | Left by `deploy.sh` only if a deploy stopped part-way, or a new build failed to start; safe to delete |
 | `/etc/imsss-deploy.env` | GitHub token that `deploy.sh` uses to download builds from CI, as `GITHUB_TOKEN=...`; owned by root, mode 600. A fine-grained token with read access to Actions on `tkimnguyen/imsss-2025` only, created on December 19, 2026, and expiring on December 19, 2027. Renew it before then. |
+| `/usr/local/sbin/imsss-deploy` | Runs `deploy.sh` for a given commit, one deploy at a time; the only command the `deploy` user's SSH key can run. A copy is in `devops/server/imsss-deploy` |
+| `/etc/sudoers.d/imsss-deploy` | Lets the `deploy` user run `imsss-deploy` as root, and nothing else. A copy is in `devops/server/sudoers-imsss-deploy` |
+| `/home/deploy/.ssh/authorized_keys` | The Deploy workflow's public key, limited to `imsss-deploy` with `restrict,command="/usr/local/sbin/imsss-deploy"` |
 | `/etc/nginx/sites-enabled/plone.conf` | nginx site configuration |
 | `/etc/nginx/conf.d/cloudflare-realip.conf` | Makes nginx log and pass on visitors' real addresses instead of Cloudflare's; see {doc}`cloudflare` |
 | `/var/log/nginx/new.imsss.net.access.log`, `.error.log` | nginx logs |

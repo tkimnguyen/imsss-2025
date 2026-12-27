@@ -1,0 +1,84 @@
+# Deploy main to new.imsss.net.
+#
+# Started by hand only: Actions -> Deploy -> Run workflow (branch: main), or
+# `gh workflow run deploy.yml`. Starting the run is the approval: only people
+# with write access to the repository can do it.
+#
+# The job connects as the server's "deploy" user, whose SSH key can only run
+# /usr/local/sbin/imsss-deploy (devops/server/imsss-deploy) with a commit hash.
+# That runs devops/scripts/deploy.sh as root, which downloads the frontend
+# build from CI, updates the checkout, restarts what changed, and goes back to
+# the previous frontend build if the new one doesn't start.
+#
+# The "production" environment holds the secrets DEPLOY_SSH_KEY (the private
+# key) and DEPLOY_KNOWN_HOSTS (the server's host keys), and only main can use it.
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://new.imsss.net
+    steps:
+      - name: Check that CI passed for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/main.yml/runs?head_sha=$GITHUB_SHA&event=push&per_page=1" \
+            --jq '.workflow_runs[0] // empty | "\(.status) \(.conclusion) \(.html_url)"')
+          if [ -z "$run" ]; then
+            # CI only runs when code, docs or devops change; deploy.sh still
+            # refuses to deploy without a frontend build from CI.
+            echo "No CI run for ${GITHUB_SHA:0:7}: it changed nothing CI checks."
+            exit 0
+          fi
+          read -r status conclusion url <<< "$run"
+          echo "CI for ${GITHUB_SHA:0:7}: $status $conclusion $url"
+          if [ "$status" != completed ]; then
+            echo "::error::CI for this commit hasn't finished. Wait for it, then run Deploy again."
+            exit 1
+          fi
+          if [ "$conclusion" != success ]; then
+            echo "::error::CI for this commit didn't pass ($conclusion)."
+            exit 1
+          fi
+
+      - name: Deploy to the server
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o ServerAliveInterval=30 deploy@172.234.198.4 "$GITHUB_SHA"
+
+      - name: Check the live site
+        run: |
+          failed=0
+          for path in / /news /about-imsss /++api++/; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "https://new.imsss.net$path")
+            echo "$code https://new.imsss.net$path"
+            [ "$code" = 200 ] || failed=1
+          done
+          exit $failed
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

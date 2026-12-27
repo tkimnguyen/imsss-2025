@@ -1,0 +1,31 @@
+#!/bin/bash
+# Deploy one commit of tkimnguyen/imsss-2025 to new.imsss.net.
+#
+# Installed on the server as /usr/local/sbin/imsss-deploy, owned by root,
+# mode 755. It's the forced command of the "deploy" user's SSH key, which the
+# Deploy workflow (.github/workflows/deploy.yml) uses:
+#
+#   ssh deploy@new.imsss.net <commit>
+#
+# The key can't run anything else. Run as deploy, the script checks the commit
+# and runs itself again as root through sudo (/etc/sudoers.d/imsss-deploy);
+# as root, it runs devops/scripts/deploy.sh, one deploy at a time.
+set -euo pipefail
+
+DEPLOY_SH=/home/plone/imsss.net-plone-6.1.3/imsss-2025/devops/scripts/deploy.sh
+LOCK=/run/imsss-deploy.lock
+
+commit=${1:-${SSH_ORIGINAL_COMMAND:-}}
+if [[ ! $commit =~ ^[0-9a-f]{40}$ ]]; then
+    echo "ERROR: give the full 40-character hash of the commit to deploy" >&2
+    exit 2
+fi
+
+if [ "$(id -u)" != 0 ]; then
+    exec sudo -n /usr/local/sbin/imsss-deploy "$commit"
+fi
+
+status=0
+flock --nonblock --conflict-exit-code 75 "$LOCK" "$DEPLOY_SH" "$commit" || status=$?
+[ "$status" != 75 ] || echo "ERROR: another deploy is running" >&2
+exit "$status"

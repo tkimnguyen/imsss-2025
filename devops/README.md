@@ -32,14 +32,27 @@ The commit is the last one that changed the frontend.
 If a build has expired, start the CI workflow by hand, from the Actions tab or with `gh workflow run main.yml`, to build it again.
 `devops/scripts/deploy.sh` downloads that build and deploys it.
 
-1.  Push your commits to `main` on GitHub and wait until CI passes.
-2.  On the server, run the deploy script as root.
-    It deploys `origin/main` unless you give it a commit.
+1.  Push your commits to `main` on GitHub, or merge the pull request, and wait until CI passes.
+2.  On GitHub, go to **Actions**, choose **Deploy**, and click **Run workflow** on `main`.
+    Or, from your computer:
 
     ```shell
-    ssh root@imsss-server
-    /home/plone/imsss.net-plone-6.1.3/imsss-2025/devops/scripts/deploy.sh
+    gh workflow run deploy.yml
     ```
+
+3.  Watch the run.
+    It shows the deploy script's output, then checks a few pages of the live site.
+
+The workflow stops before changing anything if CI hasn't passed for the latest commit on `main`.
+See "Deploy" in `docs/docs/reference/ci.md`.
+
+You can still deploy from the server as root, for example to deploy a commit before the latest one on `main`.
+It deploys `origin/main` unless you give it a commit.
+
+```shell
+ssh root@imsss-server
+/home/plone/imsss.net-plone-6.1.3/imsss-2025/devops/scripts/deploy.sh
+```
 
 The script:
 
@@ -56,6 +69,23 @@ The server also has 2.5 GB of swap, as described in the "Swap" section of `docs/
 
 A frontend deploy makes the site unavailable only for the few seconds of the restart.
 Visitors with the site already open may need to reload the page to get the new version.
+
+#### How the Deploy workflow reaches the server
+
+The workflow logs in as `deploy`, a user with no password and no other purpose.
+Its SSH key, in `/home/deploy/.ssh/authorized_keys`, is limited with `restrict,command="/usr/local/sbin/imsss-deploy"`, so whatever the workflow asks for, the server runs only that script.
+`imsss-deploy` accepts only a full 40-character commit hash, runs itself as root through `/etc/sudoers.d/imsss-deploy`, and runs `deploy.sh` for that commit, refusing to start while another deploy is running.
+Copies of both files are in `devops/server/`; if you change them, copy them to the server by hand.
+
+The private key is the `DEPLOY_SSH_KEY` secret of the repository's `production` environment, and `DEPLOY_KNOWN_HOSTS` holds the server's host keys.
+No other copy of the private key was kept.
+To replace the key, make a new one, put its public half in `authorized_keys` with the same options, and update the secret:
+
+```shell
+ssh-keygen -t ed25519 -N '' -C 'github-actions deploy tkimnguyen/imsss-2025' -f deploy_key
+gh secret set DEPLOY_SSH_KEY --env production < deploy_key
+rm deploy_key
+```
 
 The script reads a GitHub token from `/etc/imsss-deploy.env`, as `GITHUB_TOKEN=...`.
 Use a fine-grained personal access token for `tkimnguyen/imsss-2025` only, with read access to Actions.

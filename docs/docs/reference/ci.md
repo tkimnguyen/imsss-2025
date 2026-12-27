@@ -10,8 +10,8 @@ myst:
 # GitHub Actions workflows
 
 The workflows live in `.github/workflows/`.
-None of them changes the live site.
-The `production-build` job builds the frontend for it, and `devops/scripts/deploy.sh`, run on the server, deploys that build.
+Only the Deploy workflow changes the live site, and only when someone starts it.
+The `production-build` job builds the frontend, and Deploy runs `devops/scripts/deploy.sh` on the server, which deploys that build.
 See the deployment section of `devops/README.md`.
 
 ## Main workflow (`main.yml`)
@@ -80,15 +80,20 @@ If that happens, turn the workflow on again from the Actions tab.
 Builds and pushes a Varnish cache image from `devops/varnish/` when that folder changes.
 The live site doesn't run Varnish.
 
-## Manual Deployment of new.imsss.net (`manual_deploy.yml`)
+## Deploy (`deploy.yml`)
 
-Started by hand only.
-It deploys the Docker stack in `devops/stacks/new.imsss.net.yml` with `kitconcept/docker-stack-deploy`.
+Started by hand only, on `main`: from the {guilabel}`Actions` tab, choose {guilabel}`Deploy`, then {guilabel}`Run workflow`, or run `gh workflow run deploy.yml`.
+Only people with write access to the repository can start it.
 
-```{warning}
-Don't run this workflow against the current server.
-The server doesn't run Docker, and the stack keeps its database in a new Docker volume (`vol-site-data`), so it would start without the site's existing `Data.fs` and blobs.
-```
+1.  It checks that the main workflow passed for the latest commit on `main`.
+    If CI is still running, it stops, and you can run it again once CI has finished.
+2.  It connects to the server as the `deploy` user and runs `deploy.sh` for that commit.
+    The output of `deploy.sh` appears in the run's log.
+3.  It checks that `/`, `/news`, `/about-imsss` and `/++api++/` on `https://new.imsss.net` return 200.
+
+Only one deploy runs at a time.
+The secrets `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS` are in the `production` environment, which only `main` can use.
+See "Deploy a change" in `devops/README.md` for how the key is limited on the server.
 
 ## Preview pull request on Read the Docs (`rtd-pr-preview.yml`)
 
