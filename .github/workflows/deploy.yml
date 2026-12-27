@@ -7,8 +7,9 @@
 # The job connects as the server's "deploy" user, whose SSH key can only run
 # /usr/local/sbin/imsss-deploy (devops/server/imsss-deploy) with a commit hash.
 # That runs devops/scripts/deploy.sh as root, which downloads the frontend
-# build from CI, updates the checkout, restarts what changed, and goes back to
-# the previous frontend build if the new one doesn't start.
+# build from CI, updates the checkout, restarts what changed, goes back to the
+# previous frontend build if the new one doesn't start, and checks a few pages.
+# (The pages are checked from the server: Cloudflare refuses GitHub's runners.)
 #
 # The "production" environment holds the secrets DEPLOY_SSH_KEY (the private
 # key) and DEPLOY_KNOWN_HOSTS (the server's host keys), and only main can use it.
@@ -68,16 +69,6 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             -o ServerAliveInterval=30 deploy@172.234.198.4 "$GITHUB_SHA"
-
-      - name: Check the live site
-        run: |
-          failed=0
-          for path in / /news /about-imsss /++api++/; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "https://new.imsss.net$path")
-            echo "$code https://new.imsss.net$path"
-            [ "$code" = 200 ] || failed=1
-          done
-          exit $failed
 
       - name: Remove the key
         if: always()

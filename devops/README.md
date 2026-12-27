@@ -41,7 +41,7 @@ If a build has expired, start the CI workflow by hand, from the Actions tab or w
     ```
 
 3.  Watch the run.
-    It shows the deploy script's output, then checks a few pages of the live site.
+    It shows the deploy script's output, which ends with a check of a few pages of the live site.
 
 The workflow stops before changing anything if CI hasn't passed for the latest commit on `main`.
 See "Deploy" in `docs/docs/reference/ci.md`.
@@ -62,7 +62,7 @@ The script:
 - reinstalls frontend dependencies, with the frontend stopped, if they changed
 - switches to the new build and restarts the frontend, going back to the previous build if the new one doesn't start
 - installs backend dependencies if they changed, and restarts the backend if `backend/` changed
-- checks that `https://new.imsss.net/` responds
+- checks that the home page, `/news`, `/about-imsss` and `/++api++/` respond through Cloudflare
 
 Because nothing is built on the server, the server needs only enough memory to run the site, about 650 MB on the 1 GB plan.
 The server also has 2.5 GB of swap, as described in the "Swap" section of `docs/docs/reference/server.md`, so reinstalling frontend dependencies during a deploy doesn't run out of memory.
