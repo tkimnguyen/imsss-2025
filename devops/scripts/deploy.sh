@@ -151,7 +151,11 @@ if [ "$BACKEND_CHANGED" = yes ]; then
     log "the backend is responding"
 fi
 
-# 7. Check the site from outside the server.
-status=$(curl -s -o /dev/null -w '%{http_code}' https://new.imsss.net/)
-[ "$status" = 200 ] || fail "https://new.imsss.net/ returned $status"
+# 7. Check a few pages through Cloudflare. (Cloudflare refuses requests from
+#    GitHub's runners, so the Deploy workflow relies on this check.)
+for path in / /news /about-imsss /++api++/; do
+    status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "https://new.imsss.net$path")
+    [ "$status" = 200 ] || fail "https://new.imsss.net$path returned $status"
+done
+log "the home page, /news, /about-imsss and /++api++/ respond"
 log "deployed $(git_plone log -1 --format='%h %s')"

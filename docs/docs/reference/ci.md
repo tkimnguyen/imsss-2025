@@ -88,8 +88,8 @@ Only people with write access to the repository can start it.
 1.  It checks that the main workflow passed for the latest commit on `main`.
     If CI is still running, it stops, and you can run it again once CI has finished.
 2.  It connects to the server as the `deploy` user and runs `deploy.sh` for that commit.
-    The output of `deploy.sh` appears in the run's log.
-3.  It checks that `/`, `/news`, `/about-imsss` and `/++api++/` on `https://new.imsss.net` return 200.
+    The output of `deploy.sh` appears in the run's log, and it ends by checking that `/`, `/news`, `/about-imsss` and `/++api++/` on `https://new.imsss.net` return 200.
+    The check runs on the server, because Cloudflare refuses requests from GitHub's runners.
 
 Only one deploy runs at a time.
 The secrets `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS` are in the `production` environment, which only `main` can use.
